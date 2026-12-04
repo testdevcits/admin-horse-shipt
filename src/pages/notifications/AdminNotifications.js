@@ -1,5 +1,5 @@
 import CustomDropdown from "../../components/common/CustomDropdown";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { FiBell, FiCheckCircle, FiSearch, FiTrash2, FiX } from "react-icons/fi";
 import API from "../../api/axios";
 import ConfirmModal from "../../components/common/ConfirmModal";
@@ -37,7 +37,6 @@ const AdminNotifications = () => {
   const {
     refreshVersion,
     refreshSummary,
-    applyNotificationSnapshot,
   } = useAdminNotifications();
   const [notifications, setNotifications] = useState([]);
   const [summary, setSummary] = useState({ total: 0, unread: 0, enabled: true });
@@ -51,6 +50,13 @@ const AdminNotifications = () => {
   const [search, setSearch] = useState("");
   const [role, setRole] = useState("");
   const [status, setStatus] = useState("");
+  const [eventFilter, setEventFilter] = useState("");
+  const [typeFilter, setTypeFilter] = useState("");
+  const [customer, setCustomer] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [filterOptions, setFilterOptions] = useState({ events: [], types: [] });
+  const debouncedCustomer = useDebouncedValue(customer, 350);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
   const [selectedIds, setSelectedIds] = useState(new Set());
@@ -61,7 +67,9 @@ const AdminNotifications = () => {
   const [toast, setToast] = useState(null);
   const debouncedSearch = useDebouncedValue(search, 400);
 
+  const requestVersion = useRef(0);
   const loadNotifications = useCallback(async () => {
+    const version = ++requestVersion.current;
     setLoading(true);
     try {
       const res = await API.get("/admin/notifications", {
@@ -70,20 +78,14 @@ const AdminNotifications = () => {
           limit: 10,
           search: debouncedSearch,
           role,
-          status,
+          status, event: eventFilter, type: typeFilter, customer: debouncedCustomer, from, to,
         },
       });
+      if (version !== requestVersion.current) return;
       const list = Array.isArray(res.data?.data) ? res.data.data : [];
-      const unreadIds = list
-        .filter((notification) => !notification.read)
-        .map((notification) => notification._id);
-
       setNotifications(list);
       setSummary(res.data?.summary || { total: 0, unread: 0, enabled: true });
-      applyNotificationSnapshot({
-        summary: res.data?.summary || { total: 0, unread: 0, enabled: true },
-        notifications: list,
-      });
+      setFilterOptions(res.data?.filters || { events: [], types: [] });
       setPagination(
         res.data?.pagination || {
           page,
@@ -94,22 +96,8 @@ const AdminNotifications = () => {
       );
       setSelectedIds(new Set());
 
-      if (unreadIds.length) {
-        await API.patch("/admin/notifications/read", { ids: unreadIds });
-        setNotifications((prev) =>
-          prev.map((notification) =>
-            unreadIds.includes(notification._id)
-              ? { ...notification, read: true }
-              : notification
-          )
-        );
-        setSummary((prev) => ({
-          ...prev,
-          unread: Math.max(0, (prev.unread || 0) - unreadIds.length),
-        }));
-        await refreshSummary();
-      }
     } catch (error) {
+      if (version !== requestVersion.current) return;
       setToast({
         type: "error",
         message:
@@ -117,15 +105,13 @@ const AdminNotifications = () => {
       });
       setNotifications([]);
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
   }, [
-    applyNotificationSnapshot,
     debouncedSearch,
     page,
-    refreshSummary,
     role,
-    status,
+    status, eventFilter, typeFilter, debouncedCustomer, from, to,
   ]);
 
   useEffect(() => {
@@ -155,6 +141,18 @@ const AdminNotifications = () => {
       else next.add(id);
       return next;
     });
+  };
+
+  const markSelectedRead = async () => {
+    try {
+      const response = await API.patch('/admin/notifications/read', { ids: Array.from(selectedIds) });
+      await loadNotifications(); await refreshSummary();
+      setToast({ type: 'success', message: `${response.data?.data?.modifiedCount || 0} of your notifications marked as read.` });
+    } catch (error) { setToast({ type: 'error', message: 'Unable to mark notifications as read.' }); }
+  };
+  const clearFilters = () => {
+    setSearch(''); setRole(''); setStatus(''); setEventFilter(''); setTypeFilter('');
+    setCustomer(''); setFrom(''); setTo(''); setPage(1);
   };
 
   const openDeleteConfirm = (ids) => {
@@ -325,6 +323,15 @@ const AdminNotifications = () => {
         </div>
       </div>
 
+      <div className="mb-5 grid gap-3 border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900 sm:grid-cols-2 lg:grid-cols-5">
+        <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">Event<select value={eventFilter} onChange={e => { setEventFilter(e.target.value); setPage(1); }} className="mt-1 w-full border border-gray-300 bg-transparent p-2.5 text-sm dark:border-gray-700 dark:bg-gray-900"><option value="">All events</option>{filterOptions.events.map(value => <option key={value} value={value}>{value.replace(/^horse_shipt:/, '').replace(/_/g, ' ')}</option>)}</select></label>
+        <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">Message / event type<select value={typeFilter} onChange={e => { setTypeFilter(e.target.value); setPage(1); }} className="mt-1 w-full border border-gray-300 bg-transparent p-2.5 text-sm dark:border-gray-700 dark:bg-gray-900"><option value="">All types</option>{filterOptions.types.map(value => <option key={value} value={value}>{value.replace(/_/g, ' ')}</option>)}</select></label>
+        <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">Customer<input value={customer} onChange={e => { setCustomer(e.target.value); setPage(1); }} placeholder="Name, email or customer ID" className="mt-1 w-full border border-gray-300 bg-transparent p-2.5 text-sm dark:border-gray-700" /></label>
+        <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">From (UTC)<input type="date" value={from} max={to || undefined} onChange={e => { setFrom(e.target.value); setPage(1); }} className="mt-1 w-full border border-gray-300 bg-transparent p-2.5 text-sm dark:border-gray-700" /></label>
+        <label className="text-xs font-semibold text-gray-600 dark:text-gray-300">Through (UTC)<input type="date" value={to} min={from || undefined} onChange={e => { setTo(e.target.value); setPage(1); }} className="mt-1 w-full border border-gray-300 bg-transparent p-2.5 text-sm dark:border-gray-700" /></label>
+        <div className="flex flex-wrap items-center gap-4 sm:col-span-2 lg:col-span-5"><button onClick={clearFilters} className="text-sm font-semibold text-[#997C42] underline">Clear filters</button><a href="/settings#email-preferences" className="text-sm text-[#997C42] underline">Manage my email preferences</a><span className="text-xs text-gray-500">Customer search matches up to 100 accounts; use an exact email or ID to narrow results.</span></div>
+      </div>
+
       {!enabled ? (
         <div className="border border-dashed border-[#BF9B53]/30 bg-white p-12 text-center shadow-sm dark:bg-gray-900">
           <FiBell className="mx-auto mb-4 text-5xl text-[#BF9B53]/40" />
@@ -347,6 +354,7 @@ const AdminNotifications = () => {
                 </span>
               )}
             </p>
+            {selectedIds.size > 0 && <button onClick={markSelectedRead} className="border border-[#BF9B53] px-4 py-2 text-sm font-semibold text-[#997C42]">Mark my selected as read</button>}
             {selectedIds.size > 0 && (
               <button
                 type="button"

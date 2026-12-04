@@ -1,3 +1,4 @@
+import EmailPreferences from "../../components/notifications/EmailPreferences";
 import React, { useEffect, useState } from "react";
 import {
   FiBell,
@@ -436,6 +437,7 @@ const Settings = () => {
           </div>
         </SettingsCard>
 
+        <EmailPreferences />
         <SettingsCard
           title="Notifications"
           description="Control admin panel notifications and admin email alerts."
@@ -494,11 +496,11 @@ const Settings = () => {
               className="rounded-md border border-gray-100 bg-slate-50 p-4 dark:border-gray-800 dark:bg-gray-950"
             >
               <label className="text-sm font-bold text-gray-900 dark:text-white">
-                Admin email for new user alerts
+                Additional shared notification inbox
               </label>
               <p className="mt-1 text-xs text-gray-500">
-                Customer and shipper signup emails will be sent to this address.
-                Leave empty to use active admin accounts.
+                This address receives an additional copy of selected activity emails.
+                Personal admin inboxes follow their own preferences. Leave empty to disable the shared copy.
               </p>
               <div className="mt-3 flex flex-col gap-3 sm:flex-row">
                 <input
