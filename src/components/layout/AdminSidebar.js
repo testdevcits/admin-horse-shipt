@@ -100,6 +100,7 @@ const navItems = [
         path: "/support",
         permission: "support:list",
       },
+      { name: "Help Articles", path: "/help-articles", permission: "support:list" },
     ],
   },
 
@@ -391,8 +392,9 @@ const AdminSidebar = ({
             <div className="mt-3 p-3 bg-white dark:bg-gray-800 rounded-md shadow border dark:border-gray-700">
               <div className="text-sm dark:text-white">
                 <p className="font-medium">Need help?</p>
+                {hasAdminPermission(user, "support:list") && <NavLink to="/help-articles" onClick={() => setHelpModalOpen(false)} className="block mt-2 underline">Open Help Articles</NavLink>}
                 <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                  Contact support from your settings page.
+                  Browse or manage instructions under Support → Help Articles.
                 </p>
               </div>
             </div>

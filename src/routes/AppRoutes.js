@@ -28,6 +28,7 @@ const NewsletterSubscribers = lazy(() =>
 const AdminNotifications = lazy(() =>
   import("../pages/notifications/AdminNotifications")
 );
+const HelpArticles = lazy(() => import("../pages/support/HelpArticles"));
 const SupportInbox = lazy(() => import("../pages/support/SupportInbox"));
 
 // Breed & Platform
@@ -225,6 +226,8 @@ const AppRoutes = () => {
             </PrivateRoute>
           }
         />
+
+        <Route path="/help-articles" element={<PrivateRoute permission="support:list"><HelpArticles /></PrivateRoute>} />
 
         {/* SETTINGS */}
         <Route
