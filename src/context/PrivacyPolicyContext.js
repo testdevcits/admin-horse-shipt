@@ -167,7 +167,7 @@ export const PrivacyPolicyProvider = ({ children }) => {
       const res = await API.get("/privacy-policy");
       return res.data.data || [];
     } catch (err) {
-      console.error("Fetch active policy error:", err);
+      
       return [];
     }
   }, []);

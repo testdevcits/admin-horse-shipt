@@ -167,7 +167,7 @@ export const TermsProvider = ({ children }) => {
       const res = await API.get("/terms-condition/active");
       return res.data.data || [];
     } catch (err) {
-      console.error("Fetch active terms error:", err);
+      
       return [];
     }
   }, []);

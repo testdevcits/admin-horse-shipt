@@ -45,7 +45,7 @@ export const AdminNotificationProvider = ({ children }) => {
         Array.isArray(res.data?.data) ? res.data.data.slice(0, 5) : []
       );
     } catch (error) {
-      console.error("Admin notification summary error:", error);
+      
     } finally {
       setLoading(false);
     }

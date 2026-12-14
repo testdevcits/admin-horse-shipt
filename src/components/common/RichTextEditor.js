@@ -61,7 +61,7 @@ const RichTextEditor = ({ value = "", onChange, disabled = false }) => {
         });
       })
       .catch((error) => {
-        console.error("CKEditor initialization failed:", error);
+        
       });
 
     return () => {

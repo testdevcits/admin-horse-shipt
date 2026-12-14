@@ -38,7 +38,7 @@ export const AuthProvider = ({ children }) => {
       setUser(res.data.admin);
       localStorage.setItem("adminData", JSON.stringify(res.data.admin));
     } catch (error) {
-      console.error("Auth error:", error);
+      
       logout(); // proper dependency included
     } finally {
       setLoading(false);

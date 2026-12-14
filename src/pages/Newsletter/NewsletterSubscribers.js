@@ -80,7 +80,7 @@ const NewsletterSubscribers = () => {
       setSelectAll(false);
       setSelectedIds(new Set());
     } catch (err) {
-      console.error("Fetch subscribers error:", err);
+      
       toast.error(err.response?.data?.message || "Failed to fetch subscribers");
       setSubscribers([]);
     } finally {
@@ -202,7 +202,7 @@ const NewsletterSubscribers = () => {
       toast.success("Subscriber deleted successfully");
       closeConfirmModal();
     } catch (err) {
-      console.error("Delete subscriber error:", err);
+      
       toast.error(err.response?.data?.message || "Failed to delete subscriber");
     }
   };
@@ -223,7 +223,7 @@ const NewsletterSubscribers = () => {
       setSelectAll(false);
       closeConfirmModal();
     } catch (err) {
-      console.error("Delete multiple error:", err);
+      
       toast.error(
         err.response?.data?.message || "Failed to delete subscribers"
       );
@@ -270,7 +270,7 @@ const NewsletterSubscribers = () => {
       handleCloseModal();
       closeConfirmModal();
     } catch (err) {
-      console.error("Send newsletter error:", err);
+      
       const errorMsg =
         err.response?.data?.message ||
         err.message ||
