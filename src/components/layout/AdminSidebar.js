@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate, useLocation, matchPath } from "react-router-dom";
 import axios from "axios";
 import { LuArrowLeftFromLine, LuArrowRightFromLine } from "react-icons/lu";
 import { CiCircleQuestion } from "react-icons/ci";
@@ -163,6 +163,12 @@ const AdminSidebar = ({
 }) => {
   const { token, user, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const expanded = sidebarOpen || !isDesktop;
+  const isGroupActive = (item) => item.subPaths?.some(
+    (sub) => matchPath({ path: sub.path, end: false }, pathname)
+  );
+  const isGroupOpen = (item) => Boolean(dropdowns[item.name] || isGroupActive(item));
   const { darkMode, toggleTheme } = useTheme();
   const [dropdowns, setDropdowns] = useState({});
   const [helpModalOpen, setHelpModalOpen] = useState(false);
@@ -236,7 +242,7 @@ const AdminSidebar = ({
               className="w-8 h-8 object-contain"
             />
 
-            {sidebarOpen && (
+            {expanded && (
               <h2 className="font-bold text-black dark:text-white">
                 Horse shipt
               </h2>
@@ -282,7 +288,7 @@ const AdminSidebar = ({
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-white shadow-sm dark:bg-gray-900">
                     {item.icon}
                   </span>
-                  {sidebarOpen && (
+                  {expanded && (
                     <span className="flex min-w-0 flex-col">
                       <span className="text-sm font-semibold leading-5">
                         {item.name}
@@ -312,7 +318,7 @@ const AdminSidebar = ({
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center">
                     {item.icon}
                   </span>
-                  {sidebarOpen && <span>{item.name}</span>}
+                  {expanded && <span>{item.name}</span>}
                 </NavLink>
               )}
 
@@ -320,25 +326,32 @@ const AdminSidebar = ({
               {item.subPaths && (
                 <>
                   <button
-                    onClick={() => toggleDropdown(item.name)}
-                    className="w-full flex items-center gap-3 px-3 py-2 rounded transition
-                      text-black dark:text-white hover:bg-gray-100 hover:text-system-primary dark:hover:bg-gray-800 dark:hover:text-[#E8D7AD]"
+                    onClick={() => {
+                      if (isDesktop && !sidebarOpen) setSidebarOpen(true);
+                      toggleDropdown(item.name);
+                    }}
+                    aria-expanded={expanded && isGroupOpen(item)}
+                    className={`w-full flex items-center gap-3 px-3 py-2 rounded transition ${
+                      isGroupActive(item)
+                        ? "bg-system-primary/10 text-system-primary font-semibold dark:text-[#E8D7AD]"
+                        : "text-black dark:text-white hover:bg-gray-100 hover:text-system-primary dark:hover:bg-gray-800 dark:hover:text-[#E8D7AD]"
+                    }`}
                   >
                     <span className="flex h-4 w-4 shrink-0 items-center justify-center">
                       {item.icon}
                     </span>
-                    {sidebarOpen && (
+                    {expanded && (
                       <span className="flex-1 text-left">{item.name}</span>
                     )}
-                    {sidebarOpen &&
-                      (dropdowns[item.name] ? (
+                    {expanded &&
+                      (isGroupOpen(item) ? (
                         <RiArrowDropUpLine size={22} />
                       ) : (
                         <RiArrowDropDownLine size={22} />
                       ))}
                   </button>
 
-                  {dropdowns[item.name] && sidebarOpen && (
+                  {isGroupOpen(item) && expanded && (
                     <div className="ml-8 space-y-1">
                       {item.subPaths.map((sub) => (
                         <NavLink
@@ -374,7 +387,7 @@ const AdminSidebar = ({
             aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
           >
             {darkMode ? <FiSun size={18} /> : <FiMoon size={18} />}
-            {sidebarOpen && (
+            {expanded && (
               <span className="text-sm font-medium">
                 {darkMode ? "Light Mode" : "Dark Mode"}
               </span>
