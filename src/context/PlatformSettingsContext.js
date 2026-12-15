@@ -1,7 +1,6 @@
 import React, {
   createContext,
   useContext,
-  useEffect,
   useState,
   useCallback,
 } from "react";
@@ -71,9 +70,6 @@ export const PlatformSettingsProvider = ({ children }) => {
     }
   }, []);
 
-  useEffect(() => {
-    fetchPlatformSettings();
-  }, [fetchPlatformSettings]);
 
   return (
     <PlatformSettingsContext.Provider

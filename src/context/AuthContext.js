@@ -3,10 +3,12 @@ import {
   useContext,
   useEffect,
   useState,
+  useRef,
   useCallback,
 } from "react";
 import { useNavigate } from "react-router-dom";
-import API from "../api/axios";
+import API, { clearPendingAdminRequests } from "../api/axios";
+import { disconnectAdminSocket } from "../services/adminSocket";
 
 const AuthContext = createContext();
 
@@ -14,6 +16,9 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null); // logged-in admin
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate(); // navigate hook for redirects
+
+  const navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
 
   // ================= FETCH PROFILE =================
   const logout = useCallback(async () => {
@@ -24,22 +29,25 @@ export const AuthProvider = ({ children }) => {
     } finally {
       localStorage.removeItem("adminToken");
       localStorage.removeItem("adminData");
+      clearPendingAdminRequests();
+      disconnectAdminSocket();
       setUser(null);
-      navigate("/"); // redirect to login
+      navigateRef.current("/"); // redirect to login
     }
-  }, [navigate]);
+  }, []);
 
   const fetchProfile = useCallback(async () => {
+    const token = localStorage.getItem("adminToken");
     try {
-      const token = localStorage.getItem("adminToken");
       if (!token) throw new Error("No token found");
 
       const res = await API.get("/admin/profile");
+      if (localStorage.getItem("adminToken") !== token) return;
       setUser(res.data.admin);
       localStorage.setItem("adminData", JSON.stringify(res.data.admin));
     } catch (error) {
       
-      logout(); // proper dependency included
+      if (localStorage.getItem("adminToken") === token) await logout();
     } finally {
       setLoading(false);
     }
@@ -51,7 +59,11 @@ export const AuthProvider = ({ children }) => {
     const storedUser = localStorage.getItem("adminData");
 
     if (token && storedUser) {
-      setUser(JSON.parse(storedUser));
+      try {
+        setUser(JSON.parse(storedUser));
+      } catch {
+        localStorage.removeItem("adminData");
+      }
       fetchProfile();
     } else if (token) {
       fetchProfile();

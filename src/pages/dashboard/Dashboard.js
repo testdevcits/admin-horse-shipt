@@ -265,6 +265,7 @@ const SmoothLoader = ({ show }) => {
 const Dashboard = () => {
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [stripeLoading, setStripeLoading] = useState(true);
   const [range, setRange] = useState("month");
   const [dateRange, setDateRange] = useState({ startDate: "", endDate: "" });
   const [draftDateRange, setDraftDateRange] = useState({
@@ -303,22 +304,15 @@ const Dashboard = () => {
     const fetchDashboardData = async () => {
       try {
         setLoading(true);
-        const [dashboardRes] = await Promise.all([
-          API.get("/admin/dashboard/overview", {
-            params: filterParams,
-          }),
-          fetchStripeBalance(),
-          fetchTransferAvailability(filterParams),
-          fetchStripeTransactions(stripeRange, {
-            ...filterParams,
-            page: 1,
-            limit: 100,
-          }),
-        ]);
+        const dashboardRes = await API.get("/admin/dashboard/overview", {
+          params: filterParams,
+        });
 
         if (active && dashboardRes.data.success) {
           setDashboard(dashboardRes.data.data);
         }
+      } catch {
+        // Preserve the last overview if a refresh fails.
       } finally {
         if (active) setLoading(false);
       }
@@ -329,13 +323,21 @@ const Dashboard = () => {
     return () => {
       active = false;
     };
-  }, [
-    fetchStripeBalance,
-    fetchStripeTransactions,
-    fetchTransferAvailability,
-    filterParams,
-    stripeRange,
-  ]);
+  }, [filterParams]);
+
+  // Stripe panels load independently; they must not block the overview.
+  useEffect(() => {
+    fetchStripeBalance();
+  }, [fetchStripeBalance]);
+  useEffect(() => {
+    let active = true;
+    setStripeLoading(true);
+    Promise.all([
+      fetchTransferAvailability(filterParams),
+      fetchStripeTransactions(stripeRange, { ...filterParams, page: 1, limit: 100 }),
+    ]).finally(() => { if (active) setStripeLoading(false); });
+    return () => { active = false; };
+  }, [fetchTransferAvailability, fetchStripeTransactions, filterParams, stripeRange]);
 
   const totals = useMemo(() => dashboard?.totals || {}, [dashboard]);
   const monthly = useMemo(
@@ -689,6 +691,12 @@ const Dashboard = () => {
           </button>
         </div>
 
+        {stripeLoading || !transferAvailability ? (
+          <p role="status" className="mt-5 text-sm text-gray-500 dark:text-gray-400">
+            {stripeLoading ? "Loading payment summary..." : "Payment summary unavailable. Please retry."}
+          </p>
+        ) : (
+          <>
         <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
           <div className="border border-gray-100 bg-[#fffaf2] p-5 dark:border-gray-700 dark:bg-gray-900">
             <p className="text-xs font-semibold text-gray-500">
@@ -856,6 +864,8 @@ const Dashboard = () => {
             </div>
           </div>
         </div>
+          </>
+        )}
       </section>
 
       <div className="mt-5 grid grid-cols-1 xl:grid-cols-2 gap-5">

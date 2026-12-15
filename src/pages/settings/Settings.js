@@ -17,6 +17,7 @@ import {
   FaYoutube,
 } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
+import { useAdminNotifications } from "../../context/AdminNotificationContext";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import Toast from "../../components/common/Toast";
@@ -67,6 +68,7 @@ const InfoRow = ({ label, value }) => (
 );
 
 const Settings = () => {
+  const { refreshSummary } = useAdminNotifications();
   const { user, changePassword, logout } = useAuth();
   const { darkMode, toggleTheme } = useTheme();
 
@@ -255,6 +257,7 @@ const Settings = () => {
       const res = await API.put("/admin/notifications/settings", {
         notifications: nextSettings,
       });
+      refreshSummary({ force: true });
       const notificationData = res.data?.data || {};
       setNotificationSettings({
         inApp:
@@ -309,6 +312,7 @@ const Settings = () => {
           emailRecipient,
         },
       });
+      refreshSummary({ force: true });
       const notificationData = res.data?.data || {};
       setNotificationSettings({
         inApp:

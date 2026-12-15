@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { usePlatformSettings } from "../../context/PlatformSettingsContext";
 import PageLoader from "../../components/common/PageLoader";
 import Button from "../../components/common/Button";
@@ -6,7 +6,9 @@ import NoData from "../../components/common/NoData";
 import PlatformSettingsModal from "./PlatformSettingsModal";
 
 const PlatformSettings = () => {
-  const { settings, loading } = usePlatformSettings();
+  const { settings, loading, fetchPlatformSettings } = usePlatformSettings();
+
+  useEffect(() => { fetchPlatformSettings(); }, [fetchPlatformSettings]);
 
   const [openModal, setOpenModal] = useState(false);
 

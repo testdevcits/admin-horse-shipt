@@ -33,7 +33,9 @@ const StripePayments = () => {
   const [range, setRange] = useState("all");
   const [page, setPage] = useState(1);
   const [visibleIds, setVisibleIds] = useState({});
-  const { settings } = usePlatformSettings();
+  const { settings, fetchPlatformSettings } = usePlatformSettings();
+
+  useEffect(() => { fetchPlatformSettings(); }, [fetchPlatformSettings]);
 
   // transaction id show/hide
 
@@ -42,18 +44,12 @@ const StripePayments = () => {
   useEffect(() => {
     fetchStripeBalance();
     fetchTransferAvailability();
-    fetchStripeTransactions(range, { page, limit: PAGE_SIZE });
-  }, [
-    fetchStripeBalance,
-    fetchStripeTransactions,
-    fetchTransferAvailability,
-    page,
-    range,
-  ]);
+  }, [fetchStripeBalance, fetchTransferAvailability]);
 
   useEffect(() => {
-    setPage(1);
-  }, [range]);
+    fetchStripeTransactions(range, { page, limit: PAGE_SIZE });
+  }, [fetchStripeTransactions, page, range]);
+
 
   const toggleId = (id) => {
     setVisibleIds((prev) => ({
@@ -318,7 +314,7 @@ const StripePayments = () => {
         {["today", "week", "month", "all"].map((item) => (
           <button
             key={item}
-            onClick={() => setRange(item)}
+            onClick={() => { setPage(1); setRange(item); }}
             className={`px-4 py-2 rounded-full text-sm border capitalize transition
             ${
               range === item

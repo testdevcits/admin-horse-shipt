@@ -37,6 +37,7 @@ const AdminNotifications = () => {
   const {
     refreshVersion,
     refreshSummary,
+    readNotifications,
   } = useAdminNotifications();
   const [notifications, setNotifications] = useState([]);
   const [summary, setSummary] = useState({ total: 0, unread: 0, enabled: true });
@@ -72,22 +73,20 @@ const AdminNotifications = () => {
     const version = ++requestVersion.current;
     setLoading(true);
     try {
-      const res = await API.get("/admin/notifications", {
-        params: {
+      const data = await readNotifications({
           page,
           limit: 10,
           search: debouncedSearch,
           role,
           status, event: eventFilter, type: typeFilter, customer: debouncedCustomer, from, to,
-        },
       });
       if (version !== requestVersion.current) return;
-      const list = Array.isArray(res.data?.data) ? res.data.data : [];
+      const list = Array.isArray(data?.data) ? data.data : [];
       setNotifications(list);
-      setSummary(res.data?.summary || { total: 0, unread: 0, enabled: true });
-      setFilterOptions(res.data?.filters || { events: [], types: [] });
+      setSummary(data?.summary || { total: 0, unread: 0, enabled: true });
+      setFilterOptions(data?.filters || { events: [], types: [] });
       setPagination(
-        res.data?.pagination || {
+        data?.pagination || {
           page,
           limit: 10,
           total: 0,
@@ -108,21 +107,18 @@ const AdminNotifications = () => {
       if (version === requestVersion.current) setLoading(false);
     }
   }, [
+    readNotifications,
     debouncedSearch,
     page,
     role,
     status, eventFilter, typeFilter, debouncedCustomer, from, to,
   ]);
 
+  const invalidateRequests = useCallback(() => { requestVersion.current++; }, []);
   useEffect(() => {
-    loadNotifications();
-  }, [loadNotifications]);
-
-  useEffect(() => {
-    if (refreshVersion > 0) {
-      loadNotifications();
-    }
-  }, [loadNotifications, refreshVersion]);
+    const timer = setTimeout(loadNotifications, 150);
+    return () => { clearTimeout(timer); invalidateRequests(); };
+  }, [loadNotifications, refreshVersion, invalidateRequests]);
 
   const enabled = summary.enabled !== false;
   const allSelected =
@@ -146,7 +142,7 @@ const AdminNotifications = () => {
   const markSelectedRead = async () => {
     try {
       const response = await API.patch('/admin/notifications/read', { ids: Array.from(selectedIds) });
-      await loadNotifications(); await refreshSummary();
+      await Promise.all([loadNotifications(), refreshSummary({ force: true })]);
       setToast({ type: 'success', message: `${response.data?.data?.modifiedCount || 0} of your notifications marked as read.` });
     } catch (error) { setToast({ type: 'error', message: 'Unable to mark notifications as read.' }); }
   };
@@ -182,8 +178,7 @@ const AdminNotifications = () => {
         } deleted successfully`,
       });
       setDeleteConfirm({ open: false, ids: [] });
-      await loadNotifications();
-      await refreshSummary();
+      await Promise.all([loadNotifications(), refreshSummary({ force: true })]);
     } catch (error) {
       setToast({
         type: "error",

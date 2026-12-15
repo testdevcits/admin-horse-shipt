@@ -35,15 +35,6 @@ export const NewsletterAdminProvider = ({ children }) => {
   const cacheRef = useRef(new Map());
   const inFlightRef = useRef(new Map());
 
-  // Automatically set Authorization header in Axios
-  useEffect(() => {
-    if (token) {
-      axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
-    } else {
-      delete axios.defaults.headers.common["Authorization"];
-    }
-  }, [token]);
-
   // ---------------- Auth Functions ----------------
   const login = (token, adminInfo) => {
     setToken(token);

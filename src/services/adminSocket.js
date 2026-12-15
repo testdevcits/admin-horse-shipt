@@ -2,6 +2,7 @@ import { io } from "socket.io-client";
 import { SOCKET_BASE_URL } from "../config/api";
 
 let adminSocket = null;
+let socketIdentity = null;
 const SOCKET_PATH = process.env.REACT_APP_SOCKET_PATH || "/socket.io";
 const SOCKET_TRANSPORTS = (
   process.env.REACT_APP_SOCKET_TRANSPORTS || "polling,websocket"
@@ -18,7 +19,11 @@ export const getAdminSocket = ({ user, token } = {}) => {
 
   if (!userId) return null;
 
+  const identity = `${userId}:${role}:${token}`;
+  if (adminSocket && socketIdentity !== identity) disconnectAdminSocket();
+
   if (!adminSocket) {
+    socketIdentity = identity;
     adminSocket = io(SOCKET_BASE_URL, {
       autoConnect: false,
       path: SOCKET_PATH,
@@ -35,10 +40,8 @@ export const getAdminSocket = ({ user, token } = {}) => {
 
   adminSocket.auth = { userId, role, token };
 
-  if (!adminSocket.connected) {
+  if (!adminSocket.connected && !adminSocket.active) {
     adminSocket.connect();
-  } else {
-    adminSocket.emit("horse_shipt:join_admin_room");
   }
 
   return adminSocket;
@@ -47,4 +50,7 @@ export const getAdminSocket = ({ user, token } = {}) => {
 export const disconnectAdminSocket = () => {
   if (!adminSocket) return;
   adminSocket.disconnect();
+  adminSocket.removeAllListeners();
+  adminSocket = null;
+  socketIdentity = null;
 };

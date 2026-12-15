@@ -352,7 +352,7 @@ const AdminSidebar = ({
                   </button>
 
                   {isGroupOpen(item) && expanded && (
-                    <div className="ml-8 space-y-1">
+                    <div className="ml-8 mt-1 mb-1 space-y-1">
                       {item.subPaths.map((sub) => (
                         <NavLink
                           key={sub.path}
