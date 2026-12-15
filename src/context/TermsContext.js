@@ -28,11 +28,11 @@ export const TermsProvider = ({ children }) => {
       setError(null);
 
       const res = await API.get(
-        `/admin/terms-condition?page=${page}&limit=${limit}`
+        `/admin/terms-condition?page=${page}&limit=${limit}&showInactive=true`
       );
 
       const data = res.data.data || [];
-      const paginationData = res.data.pagination || {};
+      const paginationData = res.data.pagination || res.data;
 
       setTerms(data);
       setPagination({

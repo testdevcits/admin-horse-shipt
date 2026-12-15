@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Modal from "react-modal";
-import { HiPencil, HiTrash } from "react-icons/hi";
+import { HiPencil, HiPlus, HiTrash } from "react-icons/hi";
 import { usePrivacyPolicies } from "../../context/PrivacyPolicyContext";
 import { useTheme } from "../../context/ThemeContext";
 import Button from "../../components/common/Button";
@@ -18,6 +18,7 @@ const PrivacyPolicyList = () => {
   const {
     policies,
     loading,
+    error,
     pagination,
     fetchPolicies,
     createPolicy,
@@ -73,16 +74,32 @@ const PrivacyPolicyList = () => {
   return (
     <div className={`${darkMode ? "dark" : ""}  min-h-screen`}>
       {/* HEADER */}
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
         <h1 className="text-2xl font-bold text-gray-800 dark:text-white">
           Privacy Policy
         </h1>
+        <Button
+          icon={<HiPlus />}
+          onClick={() => {
+            setEditingPolicy(null);
+            setModalOpen(true);
+          }}
+        >
+          Add Privacy Policy
+        </Button>
       </div>
 
       {/* TABLE */}
       <div className="bg-white dark:bg-gray-900 rounded-xl shadow border dark:border-gray-700 overflow-hidden">
         {loading ? (
           <div className="p-6 text-center text-gray-500">Loading...</div>
+        ) : error ? (
+          <div role="alert" className="p-6 text-center text-red-600 dark:text-red-400">
+            <p>{error}</p>
+            <Button variant="outline" className="mt-3" onClick={() => fetchPolicies(page, 10)}>
+              Retry
+            </Button>
+          </div>
         ) : policies.length === 0 ? (
           <div className="p-6 text-center text-gray-500">No policies found</div>
         ) : (
@@ -162,22 +179,26 @@ const PrivacyPolicyList = () => {
           </>
         )}
 
-        <Pagination
-          currentPage={pagination.page}
-          totalPages={pagination.totalPages}
-          onPageChange={setPage}
-          isLoading={loading}
-        />
+        {!error && policies.length > 0 && (
+          <Pagination
+            currentPage={pagination.page}
+            totalPages={pagination.totalPages}
+            onPageChange={setPage}
+            isLoading={loading}
+          />
+        )}
       </div>
 
       {/* MODAL */}
       <Modal
         isOpen={modalOpen}
+        contentLabel={editingPolicy ? "Edit Privacy Policy" : "Add Privacy Policy"}
+        overlayClassName="fixed inset-0 z-50 overflow-y-auto bg-black/50 p-4"
         onRequestClose={() => setModalOpen(false)}
-        className="bg-white dark:bg-gray-900 p-6 rounded-xl shadow-xl max-w-3xl mx-auto mt-20 outline-none"
+        className="bg-white dark:bg-gray-900 p-6 rounded-xl shadow-xl max-w-3xl mx-auto my-8 outline-none"
       >
         <h2 className="text-lg font-bold mb-4 dark:text-white">
-          {editingPolicy ? "Edit" : "Add"} Policy
+          {editingPolicy ? "Edit" : "Add"} Privacy Policy
         </h2>
 
         <Formik

@@ -33,7 +33,7 @@ export const PrivacyPolicyProvider = ({ children }) => {
       );
 
       const data = res.data.data || [];
-      const paginationData = res.data.pagination || {};
+      const paginationData = res.data.pagination || res.data;
 
       setPolicies(data);
       setPagination({

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import Modal from "react-modal";
-import { HiPencil, HiTrash } from "react-icons/hi";
+import { HiPencil, HiPlus, HiTrash } from "react-icons/hi";
 import { useTerms } from "../../context/TermsContext";
 import { useTheme } from "../../context/ThemeContext";
 import Button from "../../components/common/Button";
@@ -18,6 +18,7 @@ const TermsConditionList = () => {
   const {
     terms,
     loading,
+    error,
     pagination,
     fetchTerms,
     createTerm,
@@ -76,10 +77,19 @@ const TermsConditionList = () => {
   return (
     <div className={`${darkMode ? "dark" : ""}  min-h-screen`}>
       {/* HEADER */}
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-wrap justify-between items-center gap-4 mb-6">
         <h1 className="text-2xl font-bold text-gray-800 dark:text-white">
           Terms & Conditions
         </h1>
+        <Button
+          icon={<HiPlus />}
+          onClick={() => {
+            setEditingTerm(null);
+            setModalOpen(true);
+          }}
+        >
+          Add Terms & Conditions
+        </Button>
       </div>
 
       {/* TABLE */}
@@ -87,6 +97,13 @@ const TermsConditionList = () => {
         {loading ? (
           <div className="p-6 text-center text-gray-500 dark:text-gray-300">
             Loading...
+          </div>
+        ) : error ? (
+          <div role="alert" className="p-6 text-center text-red-600 dark:text-red-400">
+            <p>{error}</p>
+            <Button variant="outline" className="mt-3" onClick={() => fetchTerms(page, 10)}>
+              Retry
+            </Button>
           </div>
         ) : terms.length === 0 ? (
           <div className="p-6 text-center text-gray-500 dark:text-gray-300">
@@ -167,22 +184,26 @@ const TermsConditionList = () => {
           </>
         )}
 
-        <Pagination
-          currentPage={pagination.page}
-          totalPages={pagination.totalPages}
-          onPageChange={setPage}
-          isLoading={loading}
-        />
+        {!error && terms.length > 0 && (
+          <Pagination
+            currentPage={pagination.page}
+            totalPages={pagination.totalPages}
+            onPageChange={setPage}
+            isLoading={loading}
+          />
+        )}
       </div>
 
       {/* MODAL */}
       <Modal
         isOpen={modalOpen}
+        contentLabel={editingTerm ? "Edit Terms & Conditions" : "Add Terms & Conditions"}
+        overlayClassName="fixed inset-0 z-50 overflow-y-auto bg-black/50 p-4"
         onRequestClose={() => setModalOpen(false)}
-        className="bg-white dark:bg-gray-900 p-6 rounded-xl shadow-xl max-w-3xl mx-auto mt-20 outline-none"
+        className="bg-white dark:bg-gray-900 p-6 rounded-xl shadow-xl max-w-3xl mx-auto my-8 outline-none"
       >
         <h2 className="text-lg font-bold mb-4 dark:text-white">
-          {editingTerm ? "Edit" : "Add"} Term
+          {editingTerm ? "Edit" : "Add"} Terms & Conditions
         </h2>
 
         <Formik
