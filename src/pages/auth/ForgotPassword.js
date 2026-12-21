@@ -134,8 +134,8 @@ const ForgotPassword = () => {
         />
       )}
 
-      <div className="min-h-screen flex items-center justify-center bg-light px-4">
-        <div className="bg-white p-10 rounded-2xl shadow-xl w-full max-w-md">
+      <div className="min-h-screen flex items-center justify-center bg-light px-4 dark:bg-gray-950">
+        <div className="bg-white p-10 rounded-2xl shadow-xl w-full max-w-md dark:bg-gray-900 dark:text-white">
           <h2 className="text-xl font-bold mb-6 text-center">
             {step === "email"
               ? "Forgot Password"
@@ -157,7 +157,7 @@ const ForgotPassword = () => {
                     <Field
                       name="email"
                       placeholder="Enter registered email"
-                      className="w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-system-primary"
+                      className="w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-system-primary dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                     />
                     <ErrorMessage
                       name="email"
@@ -205,7 +205,7 @@ const ForgotPassword = () => {
                           normalizeOtp(event.clipboardData.getData("text"))
                         );
                       }}
-                      className="w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-system-primary"
+                      className="w-full px-4 py-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-system-primary dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                     />
                     <ErrorMessage
                       name="otp"
@@ -241,7 +241,7 @@ const ForgotPassword = () => {
                         name="newPassword"
                         type={showNewPassword ? "text" : "password"}
                         placeholder="Enter new password"
-                        className="w-full px-4 py-3 pr-11 border rounded-xl focus:outline-none focus:ring-2 focus:ring-system-primary"
+                        className="w-full px-4 py-3 pr-11 border rounded-xl focus:outline-none focus:ring-2 focus:ring-system-primary dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                       />
                       <button
                         type="button"
@@ -266,7 +266,7 @@ const ForgotPassword = () => {
                         name="confirmPassword"
                         type={showConfirmPassword ? "text" : "password"}
                         placeholder="Confirm new password"
-                        className="w-full px-4 py-3 pr-11 border rounded-xl focus:outline-none focus:ring-2 focus:ring-system-primary"
+                        className="w-full px-4 py-3 pr-11 border rounded-xl focus:outline-none focus:ring-2 focus:ring-system-primary dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                       />
                       <button
                         type="button"

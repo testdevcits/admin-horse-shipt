@@ -51,15 +51,15 @@ const Signup = () => {
         />
       )}
 
-      <div className="min-h-screen flex items-center justify-center bg-light px-4 font-montserrat">
-        <div className="w-full max-w-md bg-white p-10 rounded-2xl shadow-2xl">
+      <div className="min-h-screen flex items-center justify-center bg-light px-4 font-montserrat dark:bg-gray-950">
+        <div className="w-full max-w-md bg-white p-10 rounded-2xl shadow-2xl dark:bg-gray-900">
           <div className="flex flex-col items-center mb-8">
             <img
               src={logo}
               alt="Admin Logo"
               className="h-16 object-contain mb-3"
             />
-            <h2 className="text-2xl font-bold text-systemText">Admin Signup</h2>
+            <h2 className="text-2xl font-bold text-systemText dark:text-white">Admin Signup</h2>
           </div>
 
           <Formik
@@ -73,7 +73,7 @@ const Signup = () => {
                   <Field
                     name="name"
                     placeholder="Full Name"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-system-primary"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-system-primary dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                   />
                   <ErrorMessage
                     name="name"
@@ -87,7 +87,7 @@ const Signup = () => {
                     name="email"
                     type="email"
                     placeholder="Email Address"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-system-primary"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-system-primary dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                   />
                   <ErrorMessage
                     name="email"
@@ -101,7 +101,7 @@ const Signup = () => {
                     name="password"
                     type="password"
                     placeholder="Password"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-system-primary"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-system-primary dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                   />
                   <ErrorMessage
                     name="password"

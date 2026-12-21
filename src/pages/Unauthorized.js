@@ -5,8 +5,8 @@ const Unauthorized = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="flex items-center justify-center px-4 text-center animate-slide-fade-in">
-      <div className="bg-white border-2 border-system-primary shadow-lg rounded-2xl p-10 max-w-md w-full transform animate-slide-fade-in hover:scale-105 transition-transform">
+    <div className="flex min-h-[70vh] items-center justify-center bg-slate-100 px-4 text-center animate-slide-fade-in dark:bg-gray-950">
+      <div className="bg-white border-2 border-system-primary shadow-lg rounded-2xl p-10 max-w-md w-full transform animate-slide-fade-in hover:scale-105 transition-transform dark:bg-gray-900 dark:text-white">
         <div className="flex justify-center mb-6 animate-slide-down">
           <img
             src={comingSoonImg}
@@ -19,7 +19,7 @@ const Unauthorized = () => {
           Unauthorized Access!
         </h2>
 
-        <p className="text-gray-700 mb-6 animate-slide-fade-in delay-75">
+        <p className="text-gray-700 mb-6 animate-slide-fade-in delay-75 dark:text-gray-300">
           You do not have permission to view this page. Please contact your
           administrator if you believe this is a mistake.
         </p>

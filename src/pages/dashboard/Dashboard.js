@@ -334,7 +334,7 @@ const Dashboard = () => {
     setStripeLoading(true);
     Promise.all([
       fetchTransferAvailability(filterParams),
-      fetchStripeTransactions(stripeRange, { ...filterParams, page: 1, limit: 100 }),
+      fetchStripeTransactions(stripeRange, { ...filterParams, page: 1, limit: 25 }),
     ]).finally(() => { if (active) setStripeLoading(false); });
     return () => { active = false; };
   }, [fetchTransferAvailability, fetchStripeTransactions, filterParams, stripeRange]);
@@ -411,7 +411,7 @@ const Dashboard = () => {
         fetchStripeTransactions(stripeRange, {
           ...filterParams,
           page: 1,
-          limit: 100,
+          limit: 25,
         }),
       ]);
     } finally {

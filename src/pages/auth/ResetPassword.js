@@ -36,8 +36,8 @@ const ResetPassword = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-light">
-      <div className="bg-white p-10 rounded-2xl shadow-xl w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center bg-light dark:bg-gray-950">
+      <div className="bg-white p-10 rounded-2xl shadow-xl w-full max-w-md dark:bg-gray-900 dark:text-white">
         <h2 className="text-xl font-bold mb-6 text-center">Reset Password</h2>
 
         <Formik
@@ -64,7 +64,7 @@ const ResetPassword = () => {
                     normalizeOtp(event.clipboardData.getData("text"))
                   );
                 }}
-                className="w-full px-4 py-3 border rounded-xl"
+                className="w-full px-4 py-3 border rounded-xl dark:border-gray-700 dark:bg-gray-800 dark:text-white"
               />
 
               <div className="relative">
@@ -72,7 +72,7 @@ const ResetPassword = () => {
                   name="newPassword"
                   type={showPassword ? "text" : "password"}
                   placeholder="New Password"
-                  className="w-full px-4 py-3 pr-11 border rounded-xl"
+                  className="w-full px-4 py-3 pr-11 border rounded-xl dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                 />
                 <button
                   type="button"

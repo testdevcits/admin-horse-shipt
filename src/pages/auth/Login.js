@@ -45,8 +45,8 @@ const Login = () => {
         />
       )}
 
-      <div className="min-h-screen flex items-center justify-center bg-light font-montserrat px-4">
-        <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-10">
+      <div className="min-h-screen flex items-center justify-center bg-light font-montserrat px-4 dark:bg-gray-950">
+        <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-10 dark:bg-gray-900">
           {/* Logo */}
           <div className="flex flex-col items-center mb-8">
             <img
@@ -54,7 +54,7 @@ const Login = () => {
               alt="Admin Logo"
               className="h-16 object-contain mb-3"
             />
-            <h2 className="text-2xl font-bold text-systemText">Admin Login</h2>
+            <h2 className="text-2xl font-bold text-systemText dark:text-white">Admin Login</h2>
           </div>
 
           {/* Form */}
@@ -67,14 +67,14 @@ const Login = () => {
               <Form className="space-y-6">
                 {/* Email */}
                 <div>
-                  <label className="block text-sm font-medium text-systemText mb-2">
+                  <label className="block text-sm font-medium text-systemText mb-2 dark:text-gray-200">
                     Email Address
                   </label>
                   <Field
                     type="email"
                     name="email"
                     placeholder="admin@horseshipt.com"
-                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-system-primary"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-system-primary dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                   />
                   <ErrorMessage
                     name="email"
@@ -85,7 +85,7 @@ const Login = () => {
 
                 {/* Password */}
                 <div>
-                  <label className="block text-sm font-medium text-systemText mb-2">
+                  <label className="block text-sm font-medium text-systemText mb-2 dark:text-gray-200">
                     Password
                   </label>
                   <div className="relative">
@@ -93,7 +93,7 @@ const Login = () => {
                       type={showPassword ? "text" : "password"}
                       name="password"
                       placeholder="••••••••"
-                      className="w-full px-4 py-3 pr-11 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-system-primary"
+                      className="w-full px-4 py-3 pr-11 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-system-primary dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                     />
                     <button
                       type="button"
