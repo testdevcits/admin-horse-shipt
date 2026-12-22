@@ -1,7 +1,7 @@
 import CustomDropdown from "../../components/common/CustomDropdown";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import ClearSearchButton from "../../components/common/ClearSearchButton";
-import { FiClock, FiRefreshCcw, FiSend } from "react-icons/fi";
+import { FiClock, FiRefreshCcw, FiSend, FiUser } from "react-icons/fi";
 import API from "../../api/axios";
 import Button from "../../components/common/Button";
 
@@ -56,7 +56,12 @@ const SupportInbox = () => {
   const [reply, setReply] = useState("");
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [notice, setNotice] = useState(null);
+  const [toastMessage, setToastMessage] = useState(null);
+
+  const showToast = (type, message) => {
+    setToastMessage({ type, message });
+    window.setTimeout(() => setToastMessage(current => current?.message === message ? null : current), 3500);
+  };
 
   const selectedTicket = useMemo(
     () => tickets.find((ticket) => ticket._id === selectedId) || null,
@@ -69,7 +74,6 @@ const SupportInbox = () => {
 
   const loadTickets = useCallback(async () => {
     setLoading(true);
-    setNotice(null);
     try {
       const res = await API.get("/admin/support", {
         params: {
@@ -86,10 +90,7 @@ const SupportInbox = () => {
         return nextTickets[0]?._id || null;
       });
     } catch (error) {
-      setNotice({
-        type: "error",
-        message: error.response?.data?.message || "Failed to load support tickets.",
-      });
+      showToast("error", error.response?.data?.message || "Failed to load support tickets.");
     } finally {
       setLoading(false);
     }
@@ -110,19 +111,15 @@ const SupportInbox = () => {
   const updateStatus = async (nextStatus) => {
     if (!selectedTicket || !nextStatus || nextStatus === selectedTicket.status) return;
     setSaving(true);
-    setNotice(null);
     try {
       const res = await API.patch(`/admin/support/${selectedTicket._id}/status`, {
         status: nextStatus,
       });
       replaceTicket(res.data?.data);
       setStatusDraft(res.data?.data?.status || nextStatus);
-      setNotice({ type: "success", message: "Ticket status updated." });
+      showToast("success", "Ticket status updated.");
     } catch (error) {
-      setNotice({
-        type: "error",
-        message: error.response?.data?.message || "Failed to update ticket.",
-      });
+      showToast("error", error.response?.data?.message || "Failed to update ticket.");
     } finally {
       setSaving(false);
     }
@@ -132,282 +129,51 @@ const SupportInbox = () => {
     event.preventDefault();
     if (!selectedTicket || !reply.trim()) return;
     setSaving(true);
-    setNotice(null);
     try {
       const res = await API.post(`/admin/support/${selectedTicket._id}/reply`, {
         message: reply,
       });
       replaceTicket(res.data?.data);
       setReply("");
-      setNotice({ type: "success", message: "Admin response saved." });
+      showToast("success", "Reply sent successfully.");
     } catch (error) {
-      setNotice({
-        type: "error",
-        message: error.response?.data?.message || "Failed to save response.",
-      });
+      showToast("error", error.response?.data?.message || "Failed to send reply.");
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="min-h-screen space-y-5  text-[#20201e]">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-800 dark:text-white">
-            Support Tickets
-          </h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
-            Review user queries, reply, and update ticket status.
-          </p>
+    <div className="support-inbox-page -mx-2 space-y-3 text-[#20201e] md:-mx-3 lg:-mx-4">
+      {toastMessage && <div role="status" aria-live="polite" className={`fixed right-5 top-5 z-[100] rounded-lg border px-4 py-3 text-sm font-semibold shadow-lg ${toastMessage.type === "error" ? "border-red-200 bg-white text-red-700" : "border-green-200 bg-white text-green-700"}`}>{toastMessage.message}</div>}
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div><h1 className="text-xl font-bold text-gray-800 dark:text-white">Support Tickets</h1><p className="text-sm text-gray-500 dark:text-gray-400">Review user queries, reply, and update ticket status.</p></div>
+        <div className="flex items-center gap-2 rounded-lg border border-[#e8e1d6] bg-white p-1">
+          {tabs.map(tab => <button key={tab.value} type="button" onClick={() => { setRole(tab.value); setSelectedId(null); }} className={`rounded-md px-3 py-2 text-sm font-semibold ${role === tab.value ? "bg-[#BF9B53] text-white" : "text-gray-600 hover:bg-[#faf8f4]"}`}>{tab.label}<span className="ml-1.5 rounded-full bg-black/10 px-1.5 py-0.5 text-sm">{role === tab.value ? tickets.length : ""}</span></button>)}
+          <Button variant="outline" icon={<FiRefreshCcw size={13}/>} onClick={loadTickets} loading={loading} className="min-h-8 px-2">Refresh</Button>
         </div>
-        <Button
-          variant="outline"
-          icon={<FiRefreshCcw size={14} />}
-          onClick={loadTickets}
-          loading={loading}
-        >
-          Refresh
-        </Button>
-      </div>
-
-      <div className="grid gap-3 rounded-2xl border border-[#e8e1d6] bg-white p-3 shadow-sm lg:grid-cols-[auto_minmax(220px,1fr)_150px] lg:items-center">
-        <div className="flex rounded-xl border border-[#e8e1d6] bg-[#faf8f4] p-1">
-          {tabs.map((tab) => (
-            <button
-              key={tab.value}
-              type="button"
-              onClick={() => {
-                setRole(tab.value);
-                setSelectedId(null);
-              }}
-              className={`flex-1 px-4 py-2 text-sm font-semibold transition md:flex-none ${
-                role === tab.value
-                  ? "rounded-lg bg-[#bf9948] text-white shadow-sm"
-                  : "rounded-lg text-gray-600 hover:bg-white"
-              }`}
-            >
-              {tab.label}
-              {role === tab.value && (
-                <span className="ml-2 rounded-full bg-black/10 px-1.5 py-0.5 text-[10px]">
-                  {tickets.length}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-        <div className="relative min-w-0 flex-1">
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search subject, category, or message"
-            className="h-10 w-full rounded-lg border border-[#e8e1d6] bg-[#faf8f4] px-3 pr-10 text-sm outline-none transition focus:border-[#bf9948] focus:ring-2 focus:ring-[#bf9948]/15"
-          />
-          <ClearSearchButton value={search} onClear={() => setSearch("")} />
-        </div>
-        <CustomDropdown
-          value={status}
-          onChange={(event) => setStatus(event.target.value)}
-          className="h-10 w-full rounded-lg border border-[#e8e1d6] bg-[#faf8f4] px-3 text-sm outline-none transition focus:border-[#bf9948]"
-        >
-          {statusOptions.map((option) => (
-            <option key={option.value || "all"} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </CustomDropdown>
-      </div>
-
-      {notice && (
-        <div
-          className={`border px-4 py-3 text-sm font-medium ${
-            notice.type === "error"
-              ? "border-red-200 bg-red-50 text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200"
-              : "border-green-200 bg-green-50 text-green-700 dark:border-green-900 dark:bg-green-950/30 dark:text-green-200"
-          }`}
-        >
-          {notice.message}
-        </div>
-      )}
-
-      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(360px,0.9fr)]">
-        <section className="min-w-0 overflow-hidden rounded-2xl border border-[#e8e1d6] bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3 dark:border-gray-800">
-            <p className="text-sm font-bold text-gray-800 dark:text-white">
-              {role === "shipper" ? "Shipper" : "Customer"} Ticket Table
-            </p>
-            <span className="text-xs font-semibold text-system-primary">
-              {tickets.length}
-            </span>
+      </header>
+      <div className="grid min-h-[620px] items-stretch gap-3 rounded-xl border border-[#e4e7ed] bg-[#f0f3f9] p-3 lg:grid-cols-[230px_minmax(340px,1fr)_205px]">
+        <aside className="flex min-w-0 flex-col overflow-hidden rounded-md border border-[#e4e7ed] bg-white">
+          <div className="space-y-2 border-b border-[#eee9df] bg-[#faf8f4] p-2">
+            <div className="relative"><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search subject, category, or message" className="h-9 w-full rounded border border-[#e8e1d6] bg-white px-2 pr-8 text-sm outline-none focus:border-[#bf9948]"/><ClearSearchButton value={search} onClear={() => setSearch("")} /></div>
+            <CustomDropdown value={status} onChange={event => setStatus(event.target.value)} className="h-8 w-full rounded border border-[#e8e1d6] bg-white px-2 text-sm">{statusOptions.map(option => <option key={option.value || "all"} value={option.value}>{option.label}</option>)}</CustomDropdown>
+            <p className="px-1 text-sm font-bold uppercase tracking-wide text-slate-500">{role} tickets · {tickets.length}</p>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-left">
-              <thead className="bg-[#faf8f4] text-xs uppercase text-gray-500">
-                <tr>
-                  <th className="px-4 py-3">Ticket ID</th>
-                  <th className="px-4 py-3">User</th>
-                  <th className="px-4 py-3">Subject</th>
-                  <th className="px-4 py-3">Category</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Updated</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <tr>
-                    <td colSpan={6} className="px-4 py-5 text-sm text-gray-500">
-                      Loading tickets...
-                    </td>
-                  </tr>
-                ) : tickets.length === 0 ? (
-                  <tr>
-                    <td colSpan={6} className="px-4 py-5 text-sm text-gray-500">
-                      No support tickets found.
-                    </td>
-                  </tr>
-                ) : (
-                  tickets.map((ticket) => (
-                    <tr
-                      key={ticket._id}
-                      onClick={() => setSelectedId(ticket._id)}
-                      className={`cursor-pointer border-t border-gray-100 transition hover:bg-system-primary/5 dark:border-gray-800 dark:hover:bg-gray-800 ${
-                        selectedId === ticket._id ? "bg-system-primary/10 dark:bg-gray-800" : ""
-                      }`}
-                    >
-                      <td className="px-4 py-3 text-sm font-bold text-system-primary">
-                        {getTicketNumber(ticket)}
-                      </td>
-                      <td className="px-4 py-3">
-                        <p className="text-sm font-semibold text-gray-800 dark:text-white">
-                          {requesterName(ticket)}
-                        </p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                          {ticket.requester?.email || "No email"}
-                        </p>
-                      </td>
-                      <td className="px-4 py-3 text-sm text-gray-700 dark:text-gray-200">
-                        {ticket.subject}
-                      </td>
-                      <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">
-                        {ticket.category}
-                      </td>
-                      <td className="px-4 py-3">
-                        <span
-                          className={`inline-flex px-2 py-1 text-xs font-bold ${
-                            statusStyles[ticket.status]
-                          }`}
-                        >
-                          {statusLabels[ticket.status]}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 text-sm text-gray-600 dark:text-gray-300">
-                        {formatDate(ticket.lastMessageAt)}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+          <div className="flex-1 overflow-y-auto">{loading ? <p className="p-3 text-sm text-slate-500">Loading tickets…</p> : tickets.length === 0 ? <p className="p-3 text-sm text-slate-500">No support tickets found.</p> : tickets.map(ticket => <button type="button" key={ticket._id} onClick={() => setSelectedId(ticket._id)} className={`block w-full border-b border-[#f0eee9] p-3 text-left hover:bg-[#faf8f4] ${selectedId === ticket._id ? "bg-[#fbf6e8]" : ""}`}><div className="flex justify-between gap-2"><span className="truncate text-sm font-bold">{requesterName(ticket)}</span><span className="shrink-0 text-sm text-slate-400">{formatDate(ticket.lastMessageAt).split(",")[0]}</span></div><p className="mt-1 truncate text-sm font-medium">{ticket.subject}</p><div className="mt-1 flex items-center gap-2"><span className={`rounded px-1.5 py-0.5 text-sm font-bold ${statusStyles[ticket.status]}`}>{statusLabels[ticket.status]}</span><span className="text-sm font-semibold text-[#806229]">{getTicketNumber(ticket)}</span></div></button>)}</div>
+        </aside>
+        <section className="flex min-w-0 flex-col overflow-hidden rounded-md border border-[#e4e7ed] bg-white">
+          {selectedTicket ? <>
+            <div className="flex items-center justify-between gap-3 border-b border-[#eee9df] px-3 py-3"><div className="min-w-0"><h2 className="truncate text-sm font-bold">{selectedTicket.subject}</h2><p className="text-sm text-slate-500">{getTicketNumber(selectedTicket)} · {selectedTicket.category}</p></div><span className={`shrink-0 rounded-full px-2 py-1 text-sm font-bold ${statusStyles[selectedTicket.status]}`}>{statusLabels[selectedTicket.status]}</span></div>
+            <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#f8f5ee] p-3">{(selectedTicket.messages || []).map((item, index) => { const isAdmin = item.senderRole === "admin"; return <div key={item._id || `${item.createdAt}-${index}`} className={`flex ${isAdmin ? "justify-end" : "justify-start"}`}><div className={`max-w-[88%] rounded border px-3 py-2 ${isAdmin ? "border-[#f0e4c6] bg-[#f6edd8]" : "border-[#e8e1d6] bg-white"}`}><p className="mb-1 text-sm text-slate-500">{isAdmin ? "You" : requesterName(selectedTicket)} · {formatDate(item.createdAt)}</p><p className="whitespace-pre-wrap break-words text-sm leading-5">{item.message}</p></div></div>; })}{(!selectedTicket.messages || selectedTicket.messages.length === 0) && <p className="py-8 text-center text-sm text-slate-500">No messages on this ticket yet.</p>}</div>
+            {selectedTicket.status !== "resolved" && <form onSubmit={sendReply} className="flex flex-col gap-2 border-t border-[#e8e1d6] p-3 sm:flex-row sm:items-center"><textarea value={reply} onChange={event => setReply(event.target.value)} rows={2} placeholder="Write a reply" className="h-12 min-h-12 w-full min-w-0 flex-1 resize-y rounded border border-[#e8e1d6] bg-[#faf8f4] px-2.5 py-2 text-sm outline-none focus:border-[#BF9B53]" maxLength={3000}/><Button type="submit" icon={<FiSend size={14}/>} loading={saving} disabled={!reply.trim()} className="h-12 shrink-0 self-end whitespace-nowrap rounded bg-[#BF9B53] px-3 py-2 text-sm text-white hover:bg-[#a6813f]">Send Reply</Button></form>}
+          </> : <div className="flex flex-1 items-center justify-center gap-2 p-8 text-center text-sm text-gray-500"><FiClock/>Select a ticket.</div>}
         </section>
-
-        <section className="min-w-0 overflow-hidden rounded-2xl border border-[#e8e1d6] bg-white shadow-sm">
-          <div className="flex items-center justify-between border-b border-[#e8e1d6] px-5 py-4">
-            <h2 className="text-base font-bold text-gray-800 dark:text-white">
-              Ticket Details
-            </h2>
-            {selectedTicket && (
-              <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[selectedTicket.status]}`}>
-                <span className="mr-1">•</span>{statusLabels[selectedTicket.status]}
-              </span>
-            )}
-          </div>
-          {selectedTicket ? (
-            <div className="flex min-h-[520px] flex-col">
-              <div className="space-y-3 border-b border-[#e8e1d6] p-4">
-                <h3 className="text-base font-bold leading-snug text-slate-900">
-                  {selectedTicket.subject}
-                </h3>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
-                  <span className="font-semibold text-slate-700">{getTicketNumber(selectedTicket)}</span>
-                  <span>From <b className="font-semibold text-slate-700">{requesterName(selectedTicket)}</b></span>
-                  <span>Category <b className="font-semibold text-slate-700">{selectedTicket.category}</b></span>
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  <label className="flex items-center gap-3 text-xs font-semibold text-slate-700">
-                    Status
-                    <CustomDropdown
-                      value={statusDraft}
-                      onChange={(event) => setStatusDraft(event.target.value)}
-                      disabled={saving}
-                      className="h-10 min-w-[135px] rounded-lg border border-[#e8e1d6] bg-[#faf8f4] px-3 text-sm font-normal"
-                    >
-                      {statusOptions.filter((option) => option.value).map((option) => (
-                        <option key={option.value} value={option.value}>{option.label}</option>
-                      ))}
-                    </CustomDropdown>
-                  </label>
-                  <Button
-                    size="sm"
-                    loading={saving}
-                    disabled={!statusDraft || statusDraft === selectedTicket.status}
-                    onClick={() => updateStatus(statusDraft)}
-                    className="rounded-lg bg-[#bf9948] text-white hover:bg-[#a98235]"
-                  >
-                    Update Status
-                  </Button>
-                </div>
-              </div>
-
-              <div className="max-h-[360px] min-h-[180px] flex-1 space-y-3 overflow-y-auto bg-[#faf8f4] p-4">
-                {(selectedTicket.messages || []).map((item, index) => {
-                  const isAdmin = item.senderRole === "admin";
-                  return (
-                    <div key={item._id || `${item.createdAt}-${index}`} className={`flex ${isAdmin ? "justify-end" : "justify-start"}`}>
-                      <div className={`max-w-[88%] rounded-xl border px-3 py-2.5 ${isAdmin ? "border-[#f0e4c6] bg-[#f6edd8]" : "border-[#e8e1d6] bg-white"}`}>
-                        <p className="mb-1 text-[11px] text-slate-500">
-                          {isAdmin ? "You" : requesterName(selectedTicket)} · {formatDate(item.createdAt)}
-                        </p>
-                        <p className="whitespace-pre-wrap break-words text-sm leading-5">{item.message}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-                {(!selectedTicket.messages || selectedTicket.messages.length === 0) && (
-                  <p className="py-8 text-center text-sm text-slate-500">No messages on this ticket yet.</p>
-                )}
-              </div>
-
-              <form onSubmit={sendReply} className="border-t border-[#e8e1d6] p-4">
-                <label className="mb-2 block text-xs font-semibold text-slate-700">Reply</label>
-                <textarea
-                  value={reply}
-                  onChange={(event) => setReply(event.target.value)}
-                  rows={3}
-                  placeholder={`Write a reply to ${requesterName(selectedTicket)}`}
-                  className="w-full resize-y rounded-lg border border-[#e8e1d6] bg-[#faf8f4] px-3 py-2.5 text-sm outline-none focus:border-[#bf9948] focus:ring-2 focus:ring-[#bf9948]/15"
-                  maxLength={3000}
-                />
-                <div className="mt-2 flex justify-end">
-                  <Button
-                    type="submit"
-                    icon={<FiSend size={14} />}
-                    loading={saving}
-                    disabled={!reply.trim()}
-                    className="rounded-lg bg-[#bf9948] text-white hover:bg-[#a98235]"
-                  >
-                    Send Reply
-                  </Button>
-                </div>
-              </form>
-            </div>
-          ) : (
-            <div className="flex min-h-[420px] items-center justify-center gap-2 p-8 text-center text-gray-500 dark:text-gray-400">
-              <FiClock />
-              Select a ticket from the table.
-            </div>
-          )}
-        </section>
+        <aside className="space-y-2">{selectedTicket ? <>
+          <section className="rounded-md border border-[#e4e7ed] bg-white p-3"><p className="mb-2 text-sm font-bold uppercase tracking-wide text-slate-500">{role}</p><div className="flex items-center gap-2"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#f5ebcf] text-[#987632]"><FiUser size={14}/></span><div className="min-w-0"><p className="truncate text-sm font-bold">{requesterName(selectedTicket)}</p><p className="truncate text-sm text-slate-500">{selectedTicket.requester?.email || "No email"}</p></div></div></section>
+          <section className="space-y-2 rounded-md border border-[#e4e7ed] bg-white p-3"><p className="text-sm font-bold uppercase tracking-wide text-slate-500">Ticket</p><div className="flex justify-between gap-2 text-sm"><span className="text-slate-500">Ticket ID</span><b className="text-[#806229]">{getTicketNumber(selectedTicket)}</b></div><div className="flex justify-between gap-2 text-sm"><span className="text-slate-500">Category</span><b>{selectedTicket.category}</b></div><div className="flex justify-between gap-2 text-sm"><span className="text-slate-500">Opened</span><b>{formatDate(selectedTicket.createdAt)}</b></div><div className="flex justify-between gap-2 text-sm"><span className="text-slate-500">Updated</span><b>{formatDate(selectedTicket.lastMessageAt)}</b></div></section>
+          <section className="space-y-2 rounded-md border border-[#e4e7ed] bg-white p-3"><p className="text-sm font-bold uppercase tracking-wide text-slate-500">Status</p><CustomDropdown value={statusDraft} onChange={event => setStatusDraft(event.target.value)} disabled={saving} className="h-8 w-full rounded border border-[#e8e1d6] bg-white px-2 text-sm">{statusOptions.filter(option => option.value).map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</CustomDropdown><Button size="sm" loading={saving} disabled={!statusDraft || statusDraft === selectedTicket.status} onClick={() => updateStatus(statusDraft)} className="w-full rounded bg-[#BF9B53] px-2 py-1.5 text-sm text-white hover:bg-[#a6813f]">Update Status</Button></section>
+        </> : <div className="rounded-md border border-[#e4e7ed] bg-white p-4 text-center text-sm text-slate-500">Ticket details appear here.</div>}</aside>
       </div>
     </div>
   );

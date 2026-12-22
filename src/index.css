@@ -193,3 +193,31 @@ body {
 .App-link {
   all: unset;
 }
+.help-article-editor { border: 1px solid #e5d3b4; border-radius: 8px; overflow: hidden; background: #fff; }
+.help-article-editor .ck.ck-toolbar { border: 0; border-bottom: 1px solid #eadcc5; background: #fffaf3; padding: 4px 8px; }
+.help-article-editor .ck.ck-editor__main > .ck-editor__editable { min-height: 320px; max-height: 58vh; overflow-y: auto; padding: 14px 16px; border: 0; box-shadow: none; line-height: 1.65; }
+.help-article-editor .ck.ck-editor__main > .ck-editor__editable.ck-focused { border: 0; box-shadow: inset 0 0 0 1px #bf9b53; }
+.help-article-editor .ck-content p { margin: 0 0 .75rem; }
+.help-article-editor .ck-content ul, .help-article-editor .ck-content ol { padding-left: 1.5rem; }
+.help-article-editor .ck-content figure.image { max-width: 100%; margin: .75rem 0; }
+.help-article-editor .ck-content figure.image img { display: block; max-width: 100%; max-height: 360px; width: auto; height: auto; object-fit: contain; }
+.dark .help-article-editor, .dark .help-article-editor .ck.ck-toolbar, .dark .help-article-editor .ck.ck-editor__main > .ck-editor__editable { background: #111827; color: #f9fafb; border-color: #374151; }
+
+/* Support inbox follows the selected admin theme. */
+.dark .support-inbox-page { color: #f3f4f6; }
+.dark .support-inbox-page .bg-white { background-color: #1f2937; }
+.dark .support-inbox-page .bg-\[\#f0f3f9\] { background-color: #111827; }
+.dark .support-inbox-page .bg-\[\#faf8f4\],
+.dark .support-inbox-page .bg-\[\#f8f5ee\] { background-color: #17202d; }
+.dark .support-inbox-page .bg-\[\#fbf6e8\] { background-color: #3a3020; }
+.dark .support-inbox-page [class*="border-[#e4e7ed]"],
+.dark .support-inbox-page [class*="border-[#e8e1d6]"],
+.dark .support-inbox-page [class*="border-[#eee9df]"],
+.dark .support-inbox-page [class*="border-[#f0eee9]"] { border-color: #374151; }
+.dark .support-inbox-page [class*="text-slate-"],
+.dark .support-inbox-page [class*="text-gray-"] { color: #cbd5e1; }
+.dark .support-inbox-page input,
+.dark .support-inbox-page textarea { background-color: #111827; border-color: #4b5563; color: #f9fafb; }
+.dark .support-inbox-page input::placeholder,
+.dark .support-inbox-page textarea::placeholder { color: #9ca3af; }
+.dark .support-inbox-page button:hover { color: inherit; }
